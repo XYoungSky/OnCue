@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnCue</title>
+  <meta name="description" content="在设定的时间自动打开视频，并从指定位置开始播放。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1><span class="lamp" aria-hidden="true"></span>OnCue</h1>
+      <p class="desc">在设定的时间自动打开视频，并从指定位置开始播放。和朋友填写相同的内容，就可以同时开始观看。</p>
+    </header>
+
+    <!-- 设置 -->
+    <section id="setup" class="screen">
+      <form id="form" class="setup" novalidate>
+        <div class="sheet step-link" id="step-link">
+          <div class="field">
+            <label class="label" for="url">视频链接</label>
+            <input class="input" id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                   placeholder="视频页面地址，或 App 的分享文字">
+            <p class="hint" id="url-hint" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <aside class="video-card" id="video-card" aria-label="视频信息" hidden>
+          <div class="cover" id="card-cover">
+            <svg class="cover-ph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
+            <img id="card-img" alt="" referrerpolicy="no-referrer" decoding="async">
+            <span class="cover-tag cover-pos" id="card-pos"></span>
+            <span class="cover-tag cover-dur" id="card-dur" hidden></span>
+          </div>
+          <div class="card-body">
+            <p class="card-site" id="card-site"></p>
+            <p class="card-title" id="card-title"></p>
+            <p class="card-sub" id="card-sub"></p>
+            <p class="card-jump"><span id="card-jump-label"></span> <span class="card-jump-url" id="card-jump-url"></span></p>
+          </div>
+        </aside>
+
+        <div class="sheet step-pos" id="step-pos" hidden>
+          <div class="field">
+            <label class="label" for="pos">开始位置</label>
+            <div class="field-row">
+              <input class="input" id="pos" type="text" autocomplete="off" spellcheck="false" value="0"
+                     placeholder="例如 1:30，或以秒为单位填写 90">
+              <button type="button" class="next-btn" id="pos-next">下一步<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <p class="hint" id="pos-hint" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="sheet step-when" id="step-when" hidden>
+        <div class="field">
+          <span class="label" id="when-label">开始时间</span>
+          <div class="when" id="when-box" role="group" aria-labelledby="when-label">
+            <div class="date">
+              <button type="button" class="icon-btn" id="day-prev" aria-label="前一天">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <label class="date-pick">
+                <span id="date-text"></span>
+                <input type="date" id="date-input" aria-label="选择日期">
+              </label>
+              <button type="button" class="icon-btn" id="day-next" aria-label="后一天">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="time">
+              <div class="seg">
+                <button type="button" class="step" data-seg="h" data-step="1" tabindex="-1" aria-label="时加一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <input id="when-h" data-seg="h" role="spinbutton" aria-label="时" aria-valuemin="0" aria-valuemax="23"
+                       inputmode="numeric" maxlength="2" autocomplete="off">
+                <button type="button" class="step" data-seg="h" data-step="-1" tabindex="-1" aria-label="时减一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+              <span class="colon" aria-hidden="true">:</span>
+              <div class="seg">
+                <button type="button" class="step" data-seg="m" data-step="1" tabindex="-1" aria-label="分加一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <input id="when-m" data-seg="m" role="spinbutton" aria-label="分" aria-valuemin="0" aria-valuemax="59"
+                       inputmode="numeric" maxlength="2" autocomplete="off">
+                <button type="button" class="step" data-seg="m" data-step="-1" tabindex="-1" aria-label="分减一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+              <span class="colon" aria-hidden="true">:</span>
+              <div class="seg">
+                <button type="button" class="step" data-seg="s" data-step="1" tabindex="-1" aria-label="秒加一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <input id="when-s" data-seg="s" role="spinbutton" aria-label="秒" aria-valuemin="0" aria-valuemax="59"
+                       inputmode="numeric" maxlength="2" autocomplete="off">
+                <button type="button" class="step" data-seg="s" data-step="-1" tabindex="-1" aria-label="秒减一">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" id="when">
+          <p class="hint" id="when-hint"></p>
+        </div>
+        </div>
+
+        <div class="actions" id="actions" hidden>
+          <button type="submit" class="primary">开始倒计时</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 倒计时 -->
+    <section id="countdown" class="screen" hidden>
+      <div class="stage" id="stage">
+        <div class="player" id="player-box" hidden></div>
+        <div class="stage-overlay">
+          <div class="cue">
+            <span class="lamp lamp-lg" id="cd-lamp" aria-hidden="true"></span>
+            <span class="cue-label" id="cd-label" aria-live="polite">距离开始</span>
+          </div>
+          <div class="clock" id="cd-clock" aria-hidden="true">
+            <span class="clock-main" id="cd-main"></span><span class="clock-tenths" id="cd-tenths"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="note" id="cd-note" aria-live="polite" hidden></p>
+
+      <dl class="meta">
+        <div><dt>开始时间</dt><dd id="cd-when"></dd></div>
+        <div><dt>开始位置</dt><dd id="cd-pos"></dd></div>
+        <div><dt>视频</dt><dd id="cd-url"></dd></div>
+      </dl>
+
+      <p class="manual" id="cd-manual" hidden>如果页面没有跳转，请<a id="cd-link" href="#" rel="noopener noreferrer">点击此处打开</a></p>
+
+      <ul class="tips">
+        <li>请保持本页面在前台，切换到后台可能导致计时延迟。</li>
+        <li>如果视频打开后没有自动播放，请手动点击播放。</li>
+      </ul>
+
+      <button type="button" id="back-btn" class="ghost">取消</button>
+    </section>
+
+    <footer class="foot">
+      <span id="clock-status">正在校准时间…</span>
+      <button type="button" id="resync-btn" class="text-btn" hidden>重新校准</button>
+    </footer>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
